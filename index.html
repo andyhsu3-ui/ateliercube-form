@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>方禾設計 Atelier Cube｜住宅業主需求訪談</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#EEF0EA;
+    --card:#FFFFFF;
+    --ink:#1E2A22;
+    --ink-soft:#5B6A5E;
+    --line:#CBD2C2;
+    --line-soft:#DEE3D6;
+    --accent:#C05621;
+    --accent-soft:#F5E3D2;
+    --success:#3F6E52;
+    --error:#B3301E;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    background-image:
+      linear-gradient(var(--line-soft) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line-soft) 1px, transparent 1px);
+    background-size:28px 28px;
+    color:var(--ink);
+    font-family:'Noto Sans TC', sans-serif;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    padding:32px 16px 80px;
+  }
+  .shell{ width:100%; max-width:640px; }
+  .brand{
+    display:flex; align-items:baseline; justify-content:space-between;
+    margin-bottom:22px; padding-bottom:14px; border-bottom:1px solid var(--line);
+  }
+  .brand-zh{ font-family:'Noto Serif TC', serif; font-weight:700; font-size:19px; letter-spacing:1px; }
+  .brand-en{ font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--ink-soft); letter-spacing:2px; }
+
+  .ruler{ margin-bottom:28px; display:none; }
+  .ruler.show{ display:block; }
+  .ruler-track{ position:relative; height:2px; background:var(--line); margin:0 4px; }
+  .ruler-fill{ position:absolute; top:0; left:0; height:2px; background:var(--accent); transition:width .35s ease; }
+  .ruler-ticks{ display:flex; justify-content:space-between; margin-top:-1px; padding:0 2px; }
+  .tick{ width:2px; height:8px; background:var(--line); }
+  .tick.done{ background:var(--accent); }
+  .ruler-label{
+    margin-top:10px; display:flex; justify-content:space-between; align-items:baseline;
+    font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--ink-soft); letter-spacing:1px;
+  }
+  .ruler-label .cat{ font-family:'Noto Sans TC',sans-serif; color:var(--ink); font-weight:500; letter-spacing:0; }
+
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:32px 28px; position:relative;
+  }
+  .card::before, .card::after{
+    content:''; position:absolute; width:14px; height:14px; border-color:var(--line);
+    top:-1px;
+  }
+  .card::before{ left:-1px; border-top:1px solid; border-left:1px solid; }
+  .card::after{ right:-1px; border-top:1px solid; border-right:1px solid; }
+
+  .eyebrow{ font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--accent); letter-spacing:2px; margin-bottom:8px; }
+  h1.step-title{ font-family:'Noto Serif TC', serif; font-size:24px; font-weight:700; margin:0 0 6px; line-height:1.4; }
+  p.step-desc{ color:var(--ink-soft); font-size:14px; line-height:1.7; margin:0 0 26px; }
+
+  .field{ margin-bottom:24px; padding-bottom:22px; border-bottom:1px solid var(--line-soft); }
+  .field:last-of-type{ border-bottom:none; }
+  label.q{ display:block; font-size:15px; font-weight:500; margin-bottom:12px; line-height:1.6; }
+  .req{ color:var(--accent); margin-left:2px; font-size:12px; vertical-align:2px; }
+  .field-note-hint{
+    font-size:12.5px; color:var(--accent); background:var(--accent-soft);
+    border-radius:6px; padding:8px 12px; margin:-4px 0 14px; line-height:1.6;
+  }
+  .sublabel{ font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:var(--ink-soft); letter-spacing:1px; margin:14px 0 8px; text-transform:uppercase; }
+
+  .chips{ display:flex; flex-wrap:wrap; gap:8px; }
+  .chip{
+    border:1px solid var(--line); background:#FCFCFA; color:var(--ink);
+    padding:9px 16px; border-radius:20px; font-size:13.5px; cursor:pointer;
+    user-select:none; transition:background .12s, color .12s, border-color .12s;
+  }
+  .chip:hover{ border-color:var(--accent); }
+  .chip.selected{ background:var(--ink); border-color:var(--ink); color:#fff; }
+  .chip.selected.accent{ background:var(--accent); border-color:var(--accent); }
+
+  .num-row{ display:flex; flex-wrap:wrap; gap:16px; margin-top:4px; }
+  .num-field{ display:flex; align-items:center; gap:8px; }
+  .num-field .num-label{ font-size:13px; color:var(--ink-soft); white-space:nowrap; }
+  .num-field input{
+    width:76px; border:1px solid var(--line); border-radius:6px; background:#FCFCFA;
+    padding:8px 10px; font-family:'IBM Plex Mono',monospace; font-size:14px; color:var(--ink); text-align:center;
+  }
+  .num-field .unit{ font-size:13px; color:var(--ink-soft); }
+  input:focus{ outline:2px solid var(--accent); outline-offset:1px; border-color:var(--accent); }
+
+  .err-msg{ display:none; color:var(--error); font-size:12.5px; margin-top:8px; }
+  .field.invalid .err-msg{ display:block; }
+  .field.invalid .chips .chip{ border-color:var(--error); }
+  .field.invalid .num-field input{ border-color:var(--error); }
+
+  .note-toggle{
+    font-size:12px; color:var(--ink-soft); cursor:pointer; margin-top:12px; display:inline-block;
+    text-decoration:underline dotted; text-underline-offset:3px;
+  }
+  .note-toggle:hover{ color:var(--accent); }
+  .inline-note{ margin-top:10px; }
+  .inline-note input{
+    width:100%; border:1px solid var(--line); border-radius:6px; background:#FCFCFA;
+    padding:8px 10px; font-size:13px; font-family:'Noto Sans TC',sans-serif; color:var(--ink);
+  }
+  .inline-note input:focus{ outline:2px solid var(--accent); outline-offset:1px; border-color:var(--accent); }
+
+  .note-block{ margin-top:6px; padding-top:22px; border-top:1px dashed var(--line); }
+  .note-block .note-head{ font-family:'Noto Serif TC',serif; font-weight:700; font-size:14.5px; margin-bottom:4px; }
+  .note-block .note-sub{ font-size:12.5px; color:var(--ink-soft); margin-bottom:14px; line-height:1.6; }
+  .note-field{ margin-bottom:16px; }
+  .note-field:last-child{ margin-bottom:0; }
+  .note-field label{ display:block; font-size:13px; color:var(--ink-soft); margin-bottom:6px; }
+  .note-field textarea{
+    width:100%; border:1px solid var(--line); border-radius:6px; background:#FCFCFA;
+    padding:10px 12px; font-family:'Noto Sans TC',sans-serif; font-size:14px; color:var(--ink);
+    resize:vertical; min-height:52px;
+  }
+  .note-field textarea:focus{ outline:2px solid var(--accent); outline-offset:1px; border-color:var(--accent); }
+
+  .photo-drop{
+    border:1.5px dashed var(--line); border-radius:8px; padding:18px; text-align:center;
+    cursor:pointer; color:var(--ink-soft); font-size:13px; background:#FCFCFA; transition:border-color .12s, color .12s;
+  }
+  .photo-drop:hover{ border-color:var(--accent); color:var(--accent); }
+  .photo-drop .sub{ font-size:11px; color:var(--ink-soft); margin-top:4px; }
+  .photo-grid{ display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+  .photo-thumb{ position:relative; width:74px; height:74px; border-radius:6px; overflow:hidden; border:1px solid var(--line); background:#eee; }
+  .photo-thumb img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .photo-thumb .rm{
+    position:absolute; top:3px; right:3px; width:18px; height:18px; background:rgba(30,42,34,.72);
+    color:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-size:12px; cursor:pointer; line-height:1;
+  }
+  .photo-uploading{ font-size:12px; color:var(--accent); margin-top:8px; }
+
+  .nav{ display:flex; justify-content:space-between; align-items:center; margin-top:30px; }
+  button{ font-family:'Noto Sans TC',sans-serif; font-size:14px; cursor:pointer; border-radius:6px; border:none; }
+  .btn-primary{ background:var(--accent); color:#fff; padding:12px 26px; font-weight:700; }
+  .btn-primary:hover{ background:#A6481B; }
+  .btn-ghost{ background:transparent; color:var(--ink-soft); padding:12px 8px; }
+  .btn-ghost:hover{ color:var(--ink); }
+
+  .intro-badge{
+    display:inline-block; font-family:'IBM Plex Mono',monospace; font-size:11px;
+    color:var(--accent); background:var(--accent-soft); padding:4px 10px; border-radius:20px; margin-bottom:16px;
+    letter-spacing:1px;
+  }
+  .warn{
+    background:var(--accent-soft); border:1px solid var(--accent); color:#7A3410;
+    font-size:12.5px; padding:10px 14px; border-radius:6px; margin-bottom:18px; line-height:1.6;
+  }
+  .mode-note{
+    font-size:12.5px; color:var(--ink-soft); background:#FBFBF8; border:1px solid var(--line-soft);
+    border-radius:6px; padding:10px 14px; margin-bottom:18px; line-height:1.7;
+  }
+
+  .intro-field{ margin-bottom:20px; }
+  .intro-field label{ display:block; font-size:14px; font-weight:500; margin-bottom:6px; }
+  .intro-field .hint{ font-size:12px; color:var(--ink-soft); margin-bottom:8px; }
+  .intro-field input[type=text]{
+    width:100%; border:1px solid var(--line); border-radius:6px; background:#FCFCFA;
+    padding:10px 12px; font-family:'Noto Sans TC',sans-serif; font-size:14.5px; color:var(--ink);
+  }
+
+  .review-group{ margin-bottom:20px; }
+  .review-cat{ font-family:'Noto Serif TC',serif; font-weight:700; font-size:15px; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid var(--line-soft); }
+  .review-item{ font-size:13.5px; margin-bottom:8px; line-height:1.6; }
+  .review-item .rq{ color:var(--ink-soft); }
+  .review-item .ra{ color:var(--ink); font-weight:500; }
+  .review-empty{ color:var(--ink-soft); font-style:italic; }
+
+  .confirm-row{ display:flex; gap:10px; align-items:flex-start; margin:22px 0; padding:14px; background:#FBFBF8; border:1px solid var(--line-soft); border-radius:8px; }
+  .confirm-row input{ margin-top:3px; width:16px; height:16px; accent-color:var(--accent); }
+  .confirm-row label{ font-size:13.5px; line-height:1.7; color:var(--ink); }
+
+  .success{ text-align:center; padding:20px 0; }
+  .success .mark{ width:52px; height:52px; border-radius:50%; background:var(--success); color:#fff; display:flex; align-items:center; justify-content:center; margin:0 auto 20px; font-size:26px; }
+  .success h1{ font-family:'Noto Serif TC',serif; font-size:22px; margin-bottom:10px; }
+  .success p{ color:var(--ink-soft); font-size:14px; line-height:1.7; }
+
+  .backup-link{ display:inline-block; margin-top:16px; font-size:12.5px; color:var(--ink-soft); text-decoration:underline; cursor:pointer; }
+
+  footer{ text-align:center; margin-top:26px; font-size:11.5px; color:var(--ink-soft); font-family:'IBM Plex Mono',monospace; letter-spacing:0.5px; }
+
+  @media (max-width:480px){
+    .card{ padding:24px 18px; }
+    h1.step-title{ font-size:20px; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="brand">
+    <div class="brand-zh">方禾設計</div>
+    <div class="brand-en">ATELIER&nbsp;CUBE</div>
+  </div>
+
+  <div class="ruler" id="ruler">
+    <div class="ruler-track"><div class="ruler-fill" id="rulerFill"></div></div>
+    <div class="ruler-ticks" id="rulerTicks"></div>
+    <div class="ruler-label">
+      <span id="rulerStep">STEP 01 / 07</span>
+      <span class="cat" id="rulerCat"></span>
+    </div>
+  </div>
+
+  <div class="card" id="cardHost"></div>
+
+  <footer>方禾設計 ATELIER CUBE ｜ 住宅業主需求訪談表 ｜ 對應 SOP 第4章 S01</footer>
+</div>
+
+<script>
+/* ============ 設定區：請將下方網址換成你部署好的 Google Apps Script 網頁應用程式網址 ============ */
+const CONFIG = {
+  ENDPOINT: "PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE"
+};
+/* ============================================================================================= */
+
+/* 每一題的型態：
+   chips   -> {multi:bool, options:[...], exclusive:'選項文字'(可省略), max:數字(可省略)}
+   chips2  -> 第二組單選（例如：預算是否含家具家電）
+   numbers -> [{key,label,unit}]，一或多個數字填空
+   note    -> 開放式文字，會統一放在該分類頁面最下方的「備註」區塊
+*/
+const QUESTIONS = [
+  // 一、家庭成員與生活習慣
+  {id:"NI-001",cat:"家庭成員與生活習慣",q:"同住成員組成",req:true,
+    chips:{multi:true, options:["配偶／伴侶","子女","父母／長輩","其他親屬","僅本人居住"], exclusive:"僅本人居住"},
+    numbers:[{key:"total",label:"同住總人數",unit:"人"}]},
+  {id:"NI-002",cat:"家庭成員與生活習慣",q:"是否有長輩、幼兒或行動不便者需特別考量",req:true,
+    chips:{multi:true, options:["長輩","幼兒","行動不便者","無此需求"], exclusive:"無此需求"}},
+  {id:"NI-003",cat:"家庭成員與生活習慣",q:"是否有飼養寵物",req:true,
+    chips:{multi:true, options:["狗","貓","其他寵物","無"], exclusive:"無"},
+    numbers:[{key:"count",label:"共幾隻",unit:"隻"}]},
+  {id:"NI-004",cat:"家庭成員與生活習慣",q:"家人平日作息",req:false,
+    chips:{multi:false, options:["規律日班","需輪班／夜班","作息不固定"]}},
+  {id:"NI-005",cat:"家庭成員與生活習慣",q:"是否有在家工作／上課需求",req:true,
+    chips:{multi:false, options:["不需要","需要（1人）","需要（2人以上）"]}},
+  {id:"NI-006",cat:"家庭成員與生活習慣",q:"居家清潔習慣與頻率",req:false,
+    chips:{multi:false, options:["每天整理","每週固定打掃","委託清潔服務","無固定習慣"]}},
+
+  // 二、空間現況與格局
+  {id:"NI-007",cat:"空間現況與格局",q:"房屋坪數與屋齡",req:true,
+    numbers:[{key:"ping",label:"坪數",unit:"坪"},{key:"age",label:"屋齡",unit:"年"}]},
+  {id:"NI-008",cat:"空間現況與格局",q:"目前格局是否滿意",req:true,
+    chips:{multi:false, options:["滿意","普通","不滿意"]}},
+  {id:"NI-009",cat:"空間現況與格局",q:"現況是否有以下問題",req:true,
+    chips:{multi:true, options:["壁癌","漏水","管線老舊","無明顯問題","不確定"], exclusive:"無明顯問題"}},
+  {id:"NI-010",cat:"空間現況與格局",q:"是否可能有結構牆／管道間限制",req:false,
+    chips:{multi:false, options:["是","否","不確定"]}},
+  {id:"NI-011",cat:"空間現況與格局",q:"是否已有丈量圖或建物平面圖",req:false,
+    chips:{multi:false, options:["有","沒有"]}},
+
+  // 三、各空間需求
+  {id:"NI-012",cat:"各空間需求",q:"客廳期望的使用情境",req:true,
+    chips:{multi:true, options:["看電視／電影","聚會待客","閱讀／工作","親子活動"]}},
+  {id:"NI-013",cat:"各空間需求",q:"餐廳使用人數與頻率",req:true,
+    chips:{multi:false, options:["每天固定使用","偶爾使用","僅節慶聚會才用"]},
+    numbers:[{key:"diners",label:"平日用餐人數",unit:"人"}]},
+  {id:"NI-014",cat:"各空間需求",q:"廚房使用習慣",req:true,
+    chips:{multi:true, options:["開放式","封閉式","常開伙","偶爾開伙","很少開伙","需要中島"]}},
+  {id:"NI-015",cat:"各空間需求",q:"主臥室需求",req:true,
+    chips:{multi:true, options:["獨立更衣室","化妝台","書桌","無特殊需求"], exclusive:"無特殊需求"}},
+  {id:"NI-016",cat:"各空間需求",q:"次臥／兒童房需求",req:true,
+    chips:{multi:false, options:["需彈性隔間","不需彈性隔間"]},
+    numbers:[{key:"rooms",label:"需要幾間",unit:"間"}]},
+  {id:"NI-017",cat:"各空間需求",q:"衛浴需求",req:true,
+    chips:{multi:true, options:["乾濕分離","浴缸","免治馬桶","無特殊需求"], exclusive:"無特殊需求"},
+    numbers:[{key:"baths",label:"需要幾間",unit:"間"}]},
+  {id:"NI-018",cat:"各空間需求",q:"陽台使用需求",req:false,
+    chips:{multi:true, options:["曬衣","種植","休憩","不需要特別使用"], exclusive:"不需要特別使用"}},
+  {id:"NI-019",cat:"各空間需求",q:"是否需要特殊機能空間",req:true,
+    chips:{multi:true, options:["書房","健身房","儲藏室","神明廳","不需要"], exclusive:"不需要"}},
+
+  // 四、風格與美感偏好
+  {id:"NI-020",cat:"風格與美感偏好",q:"喜好的設計風格（可複選）",req:true,
+    chips:{multi:true, options:["北歐","現代簡約","日式","工業風","美式鄉村","混搭"]}},
+  {id:"NI-021",cat:"風格與美感偏好",q:"參考圖片或喜歡的案例",req:false, note:true,
+    hint:"可貼上圖片連結、IG帳號，或直接描述"},
+  {id:"NI-022",cat:"風格與美感偏好",q:"偏好的顏色",req:false,
+    chips:{multi:true, options:["白／米","灰","木色","深色系","跳色／鮮豔","無特別偏好"], exclusive:"無特別偏好"}},
+  {id:"NI-023",cat:"風格與美感偏好",q:"忌諱的顏色",req:false,
+    chips:{multi:true, options:["白／米","灰","木色","深色系","跳色／鮮豔","無特別忌諱"], exclusive:"無特別忌諱"}},
+  {id:"NI-024",cat:"風格與美感偏好",q:"偏好的採光與燈光氛圍",req:false,
+    chips:{multi:false, options:["自然採光為主","溫暖黃光","明亮白光","無特別偏好"]}},
+
+  // 五、機能與收納需求
+  {id:"NI-025",cat:"機能與收納需求",q:"現有家具家電是否保留",req:true,
+    chips:{multi:false, options:["全部保留","部分保留","全部更新"]}},
+  {id:"NI-026",cat:"機能與收納需求",q:"收納需求量",req:true,
+    chips:{multi:false, options:["需求高","需求中等","需求低"]}},
+  {id:"NI-027",cat:"機能與收納需求",q:"是否需要智慧家電／智慧家居系統",req:false,
+    chips:{multi:true, options:["智慧鎖","語音控制","監控設備","不需要"], exclusive:"不需要"}},
+  {id:"NI-028",cat:"機能與收納需求",q:"尚未確定尺寸的家電",req:false,
+    chips:{multi:true, options:["冰箱","洗衣機","烘衣機","洗碗機","皆已確定"], exclusive:"皆已確定"}},
+
+  // 六、預算與時程
+  {id:"NI-029",cat:"預算與時程",q:"總預算區間",req:true,
+    hint:"此區間僅計入工程與硬裝費用，不含沙發、床架等活動家具，以及冷氣、冰箱、洗衣機等家電。",
+    chips:{multi:false, options:["100萬以下","100～150萬","150～200萬","200～300萬","300萬以上"]},
+    chips2:{label:"活動家具家電是否需另外編列預算", multi:false, options:["需要","不需要","尚未決定"]}},
+  {id:"NI-030",cat:"預算與時程",q:"預算分配優先順序（最多選2項）",req:true,
+    chips:{multi:true, options:["廚房","衛浴","收納","空間風格","建材質感"], max:2}},
+  {id:"NI-031",cat:"預算與時程",q:"期望完工／入住時間",req:true,
+    chips:{multi:false, options:["3個月內","3～6個月","6個月以上","無特定壓力"]}},
+  {id:"NI-032",cat:"預算與時程",q:"付款方式與期數",req:false,
+    chips:{multi:false, options:["依標準付款方式","需要進一步討論"]}},
+
+  // 七、其他
+  {id:"NI-033",cat:"其他",q:"風水或宗教禁忌",req:false,
+    chips:{multi:false, options:["無","有（請於下方備註說明）"]}},
+  {id:"NI-034",cat:"其他",q:"過去裝修經驗與痛點",req:false, note:true,
+    hint:"曾遇到的問題，希望這次避免"},
+  {id:"NI-035",cat:"其他",q:"其他補充說明",req:false, note:true, hint:""},
+];
+
+const CATS = [...new Set(QUESTIONS.map(q=>q.cat))];
+const CAT_DESC = {
+  "家庭成員與生活習慣":"了解同住成員與日常作息，作為空間規劃的基礎。",
+  "空間現況與格局":"目前住家的現況與格局，將決定設計的起點。",
+  "各空間需求":"逐一了解每個空間，希望達到的使用情境。",
+  "風格與美感偏好":"您喜歡的氛圍與風格方向，沒有標準答案。",
+  "機能與收納需求":"生活物品的收納方式，會直接影響空間規劃。",
+  "預算與時程":"預算與時間的框架，幫助我們提出務實的方案。",
+  "其他":"任何我們還沒問到、但您覺得重要的事。",
+};
+
+// answers[id] 依題型可能是：字串(chips序列化結果) 或 note文字
+const answers = {};
+// chipsState[id] = Set of selected labels；chips2State[id] = 單一字串；numState[id][key]=值；noteState[id] = 該題的逐題備註；photoState[id] = 該題已選的照片陣列
+const chipsState = {}, chips2State = {}, numState = {}, noteState = {}, photoState = {};
+
+let step = 0; // 0=intro, 1..7=分類, 8=review, 9=success
+const params = new URLSearchParams(window.location.search);
+let projectId = params.get("project") || "";
+let respondentName = params.get("name") || "";
+
+function el(tag, cls, html){ const e=document.createElement(tag); if(cls) e.className=cls; if(html!==undefined) e.innerHTML=html; return e; }
+
+function updateRuler(){
+  const ruler = document.getElementById("ruler");
+  if(step<1 || step>7){ ruler.classList.remove("show"); return; }
+  ruler.classList.add("show");
+  const total = CATS.length;
+  document.getElementById("rulerFill").style.width = ((step-1)/(total-1||1)*100)+"%";
+  document.getElementById("rulerStep").textContent = "STEP "+String(step).padStart(2,"0")+" / "+String(total).padStart(2,"0");
+  document.getElementById("rulerCat").textContent = CATS[step-1];
+  const ticks = document.getElementById("rulerTicks");
+  ticks.innerHTML = "";
+  for(let i=0;i<total;i++){
+    ticks.appendChild(el("div","tick"+(i<=step-1?" done":"")));
+  }
+}
+
+let hasCode = params.get("project") ? true : null; // true=已有案件代碼／null=尚未選擇／false=網站自來客
+let contactPhone = "";
+
+function generateLeadId(){
+  const d = new Date();
+  const ymd = d.getFullYear().toString() + String(d.getMonth()+1).padStart(2,"0") + String(d.getDate()).padStart(2,"0");
+  const rand = Math.floor(1000 + Math.random()*9000);
+  return "WEB-" + ymd + "-" + rand;
+}
+
+function renderIntro(){
+  const c = document.getElementById("cardHost");
+  c.innerHTML = "";
+  c.appendChild(el("div","intro-badge","住宅業主需求訪談表"));
+  c.appendChild(el("h1","step-title","開始之前，先請您留下幾筆資訊"));
+  c.appendChild(el("p","step-desc","這份訪談表以點選為主，大部分題目只要輕觸選項即可完成，少數需要打字的地方會集中在各分類最下方的「備註」，填寫大約 5–8 分鐘。"));
+
+  if(!CONFIG.ENDPOINT || CONFIG.ENDPOINT.indexOf("PASTE_YOUR")===0){
+    c.appendChild(el("div","warn","⚠ 尚未設定資料回傳網址（Google Apps Script Web App URL）。目前送出的內容不會被儲存，請先完成部署設定。"));
+  }
+
+  const fromLink = !!params.get("project");
+
+  if(!fromLink){
+    const f0 = el("div","intro-field");
+    f0.appendChild(el("label","","您目前的狀態"));
+    const chips = el("div","chips");
+    const opt1 = el("div","chip"+(hasCode===true?" selected":""), "已有設計師在跟進，我有案件代碼");
+    const opt2 = el("div","chip"+(hasCode===false?" selected":""), "沒有，我是第一次填寫");
+    opt1.onclick = ()=>{ hasCode = true; renderIntro(); };
+    opt2.onclick = ()=>{ hasCode = false; renderIntro(); };
+    chips.appendChild(opt1); chips.appendChild(opt2);
+    f0.appendChild(chips);
+    c.appendChild(f0);
+  }
+
+  if(hasCode === true){
+    const f1 = el("div","intro-field");
+    f1.appendChild(el("label","","案件代碼"));
+    f1.appendChild(el("div","hint", fromLink ? "已由專屬連結自動帶入，如有問題可直接詢問您的設計師。" : "由設計師提供，例如 P001。"));
+    const in1 = el("input"); in1.type="text"; in1.value=projectId; in1.placeholder="P001";
+    in1.oninput = e=> projectId = e.target.value.trim();
+    f1.appendChild(in1);
+    c.appendChild(f1);
+  } else if(hasCode === false){
+    const f1b = el("div","intro-field");
+    f1b.appendChild(el("label","","聯絡電話"));
+    f1b.appendChild(el("div","hint","還沒有指派設計師沒關係，先留下電話，我們收到表單後會盡快與您聯繫，並補上正式的案件代碼。"));
+    const in1b = el("input"); in1b.type="text"; in1b.value=contactPhone; in1b.placeholder="0912-345-678";
+    in1b.oninput = e=> contactPhone = e.target.value.trim();
+    f1b.appendChild(in1b);
+    c.appendChild(f1b);
+  }
+
+  if(hasCode !== null){
+    const f2 = el("div","intro-field");
+    f2.appendChild(el("label","","您的姓名"));
+    const in2 = el("input"); in2.type="text"; in2.value=respondentName; in2.placeholder="王小明";
+    in2.oninput = e=> respondentName = e.target.value.trim();
+    f2.appendChild(in2);
+    c.appendChild(f2);
+
+    const nav = el("div","nav");
+    nav.style.justifyContent = "flex-end";
+    const next = el("button","btn-primary","開始填寫");
+    next.onclick = ()=>{
+      if(hasCode===true && !projectId){ alert("請先輸入案件代碼"); return; }
+      if(hasCode===false && !contactPhone){ alert("請先留下聯絡電話"); return; }
+      if(!respondentName){ alert("請先輸入您的姓名"); return; }
+      if(hasCode===false && !projectId){ projectId = generateLeadId(); }
+      step = 1; render();
+    };
+    nav.appendChild(next);
+    c.appendChild(nav);
+  }
+}
+
+function toggleChip(id, label, group, exclusive, multi, max){
+  if(!chipsState[id]) chipsState[id] = new Set();
+  const set = chipsState[id];
+  if(!multi){
+    set.clear(); set.add(label);
+  } else if(exclusive && label===exclusive){
+    set.clear(); set.add(label);
+  } else {
+    if(set.has(label)) set.delete(label);
+    else {
+      if(exclusive) set.delete(exclusive);
+      if(max && set.size>=max){ return false; }
+      set.add(label);
+    }
+  }
+  return true;
+}
+
+function renderChipGroup(container, id, config, sublabel){
+  if(sublabel) container.appendChild(el("div","sublabel",sublabel));
+  const wrap = el("div","chips");
+  const set = chipsState[id] || (chipsState[id] = new Set());
+  config.options.forEach(opt=>{
+    const chip = el("div","chip"+(set.has(opt)?" selected accent":""), opt);
+    chip.onclick = ()=>{
+      toggleChip(id, opt, wrap, config.exclusive, config.multi, config.max);
+      refreshChipGroup(wrap, set, config.options);
+    };
+    wrap.appendChild(chip);
+  });
+  container.appendChild(wrap);
+}
+function refreshChipGroup(wrap, set, options){
+  [...wrap.children].forEach((chip,i)=>{
+    chip.className = "chip"+(set.has(options[i])?" selected accent":"");
+  });
+}
+
+function renderChip2Group(container, id, config){
+  container.appendChild(el("div","sublabel",config.label));
+  const wrap = el("div","chips");
+  const opts = config.options;
+  opts.forEach(opt=>{
+    const selected = chips2State[id]===opt;
+    const chip = el("div","chip"+(selected?" selected":""), opt);
+    chip.onclick = ()=>{
+      chips2State[id] = opt;
+      [...wrap.children].forEach((ch,i)=> ch.className = "chip"+(opts[i]===opt?" selected":""));
+    };
+    wrap.appendChild(chip);
+  });
+  container.appendChild(wrap);
+}
+
+function renderNumbers(container, id, numbers){
+  const row = el("div","num-row");
+  if(!numState[id]) numState[id] = {};
+  numbers.forEach(n=>{
+    const wrap = el("div","num-field");
+    wrap.appendChild(el("span","num-label",n.label));
+    const inp = el("input"); inp.type="number"; inp.min="0"; inp.inputMode="numeric";
+    inp.value = numState[id][n.key] || "";
+    inp.oninput = e=> numState[id][n.key] = e.target.value;
+    wrap.appendChild(inp);
+    wrap.appendChild(el("span","unit",n.unit));
+    row.appendChild(wrap);
+  });
+  container.appendChild(row);
+}
+
+function resizeImage(file, maxDim, quality){
+  maxDim = maxDim || 1600; quality = quality || 0.8;
+  return new Promise(function(resolve, reject){
+    const reader = new FileReader();
+    reader.onload = function(e){
+      const img = new Image();
+      img.onload = function(){
+        let w = img.width, h = img.height;
+        if(w > maxDim || h > maxDim){
+          if(w > h){ h = Math.round(h * maxDim / w); w = maxDim; }
+          else { w = Math.round(w * maxDim / h); h = maxDim; }
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = w; canvas.height = h;
+        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      };
+      img.onerror = reject;
+      img.src = e.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+function renderPhotoField(f, q){
+  if(!photoState[q.id]) photoState[q.id] = [];
+  const max = q.maxFiles || 5;
+
+  const drop = el("div","photo-drop");
+  drop.innerHTML = "點此選擇或拍攝照片<div class=\"sub\">最多 "+max+" 張，會自動壓縮</div>";
+  const inputEl = document.createElement("input");
+  inputEl.type = "file"; inputEl.accept = "image/*"; inputEl.multiple = true;
+  inputEl.style.display = "none";
+  drop.onclick = ()=> inputEl.click();
+
+  const grid = el("div","photo-grid");
+  const status = el("div","photo-uploading","");
+  status.style.display = "none";
+
+  function renderGrid(){
+    grid.innerHTML = "";
+    photoState[q.id].forEach((p, idx)=>{
+      const th = el("div","photo-thumb");
+      const img = document.createElement("img");
+      img.src = p.dataUrl;
+      th.appendChild(img);
+      const rm = el("div","rm","×");
+      rm.onclick = (ev)=>{ ev.stopPropagation(); photoState[q.id].splice(idx,1); renderGrid(); };
+      th.appendChild(rm);
+      grid.appendChild(th);
+    });
+    drop.style.display = photoState[q.id].length >= max ? "none" : "block";
+  }
+
+  inputEl.onchange = async function(e){
+    const remain = max - photoState[q.id].length;
+    const files = [...e.target.files].slice(0, remain);
+    if(files.length === 0){ return; }
+    status.style.display = "block";
+    status.textContent = "處理中…（0/"+files.length+"）";
+    for(let i=0;i<files.length;i++){
+      try{
+        const dataUrl = await resizeImage(files[i]);
+        photoState[q.id].push({name: files[i].name, dataUrl: dataUrl});
+      }catch(err){ /* 忽略單張失敗，不中斷整體流程 */ }
+      status.textContent = "處理中…（"+(i+1)+"/"+files.length+"）";
+    }
+    status.style.display = "none";
+    renderGrid();
+    inputEl.value = "";
+  };
+
+  f.appendChild(drop);
+  f.appendChild(inputEl);
+  f.appendChild(status);
+  f.appendChild(grid);
+  renderGrid();
+}
+
+function buildNoteInput(id, value){
+  const wrap = el("div","inline-note");
+  const inp = el("input"); inp.type="text"; inp.placeholder="有什麼想補充的嗎？（選填）"; inp.value=value;
+  inp.oninput = e=> noteState[id] = e.target.value;
+  wrap.appendChild(inp);
+  return wrap;
+}
+
+function appendNoteToggle(f, id){
+  const existing = noteState[id];
+  if(existing){
+    f.appendChild(buildNoteInput(id, existing));
+  } else {
+    const toggle = el("span","note-toggle","＋加註備註");
+    toggle.onclick = ()=>{
+      toggle.remove();
+      const inp = buildNoteInput(id, "");
+      f.appendChild(inp);
+      inp.querySelector("input").focus();
+    };
+    f.appendChild(toggle);
+  }
+}
+
+function renderCategory(){
+  const cat = CATS[step-1];
+  const qs = QUESTIONS.filter(q=>q.cat===cat);
+  const mainQs = qs.filter(q=>!q.note);
+  const noteQs = qs.filter(q=>q.note);
+
+  const c = document.getElementById("cardHost");
+  c.innerHTML = "";
+  c.appendChild(el("div","eyebrow","第 "+step+" 類 ／ 共 "+CATS.length+" 類"));
+  c.appendChild(el("h1","step-title",cat));
+  c.appendChild(el("p","step-desc",CAT_DESC[cat]||""));
+
+  mainQs.forEach(q=>{
+    const f = el("div","field"); f.dataset.id=q.id;
+    f.appendChild(el("label","q", q.q + (q.req?'<span class="req">＊必填</span>':'')));
+    if(q.hint) f.appendChild(el("div","field-note-hint", q.hint));
+    if(q.chips) renderChipGroup(f, q.id, q.chips);
+    if(q.chips2) renderChip2Group(f, q.id, q.chips2);
+    if(q.numbers) renderNumbers(f, q.id, q.numbers);
+    if(q.photo) renderPhotoField(f, q);
+    f.appendChild(el("div","err-msg","這是必填題，請完成選擇或填寫後再繼續。"));
+    appendNoteToggle(f, q.id);
+    c.appendChild(f);
+  });
+
+  if(noteQs.length){
+    const nb = el("div","note-block");
+    nb.appendChild(el("div","note-head","備註（選填）"));
+    nb.appendChild(el("div","note-sub","以下內容用打字說明，沒有也沒關係。"));
+    noteQs.forEach(q=>{
+      const nf = el("div","note-field");
+      nf.appendChild(el("label","",q.q + (q.hint? "　"+q.hint : "")));
+      const ta = el("textarea");
+      ta.value = answers[q.id] || "";
+      ta.oninput = e=> answers[q.id] = e.target.value;
+      nf.appendChild(ta);
+      nb.appendChild(nf);
+    });
+    c.appendChild(nb);
+  }
+
+  const nav = el("div","nav");
+  const back = el("button","btn-ghost","上一步");
+  back.onclick = ()=>{ step--; render(); };
+  nav.appendChild(back);
+  const next = el("button","btn-primary", step===CATS.length ? "前往確認" : "下一步");
+  next.onclick = ()=>{
+    let ok = true, firstInvalid = null;
+    mainQs.forEach(q=>{
+      if(!q.req) return;
+      let filled = true;
+      if(q.chips){ filled = (chipsState[q.id] && chipsState[q.id].size>0); }
+      if(filled && q.numbers){
+        filled = q.numbers.every(n => (numState[q.id]||{})[n.key]);
+      }
+      if(q.photo){ filled = (photoState[q.id] && photoState[q.id].length>0); }
+      if(!filled){
+        ok = false;
+        const f = c.querySelector('[data-id="'+q.id+'"]');
+        f.classList.add("invalid");
+        if(!firstInvalid) firstInvalid = f;
+      }
+    });
+    if(!ok){ firstInvalid.scrollIntoView({behavior:"smooth", block:"center"}); return; }
+    // 序列化答案
+    mainQs.forEach(q=> answers[q.id] = serializeAnswer(q));
+    step++; render();
+  };
+  nav.appendChild(next);
+  c.appendChild(nav);
+}
+
+function serializeAnswer(q){
+  let parts = [];
+  if(q.chips){
+    const set = chipsState[q.id];
+    if(set && set.size) parts.push([...set].join("、"));
+  }
+  if(q.chips2 && chips2State[q.id]) parts.push(chips2State[q.id]);
+  if(q.numbers){
+    const nv = numState[q.id] || {};
+    const nstr = q.numbers.filter(n=>nv[n.key]).map(n=> n.label+"："+nv[n.key]+n.unit).join("／");
+    if(nstr) parts.push(nstr);
+  }
+  if(q.photo){
+    const n = (photoState[q.id]||[]).length;
+    if(n>0) parts.push("已上傳 "+n+" 張照片");
+  }
+  return parts.join(" ｜ ");
+}
+
+function renderReview(){
+  const c = document.getElementById("cardHost");
+  c.innerHTML = "";
+  c.appendChild(el("div","eyebrow","最後一步"));
+  c.appendChild(el("h1","step-title","請確認您填寫的內容"));
+  c.appendChild(el("p","step-desc","送出前請再檢查一次，如需修改可點擊下方「上一步」回到對應類別。"));
+
+  const infoGroup = el("div","review-group");
+  infoGroup.appendChild(el("div","review-cat","基本資料"));
+  if(hasCode===false){
+    infoGroup.appendChild(el("div","review-item",'<span class="rq">身分：</span><span class="ra">網站自來客（尚無案件代碼，送出後將由專人建立）</span>'));
+    infoGroup.appendChild(el("div","review-item",'<span class="rq">聯絡電話：</span><span class="ra">'+escapeHtml(contactPhone)+'</span>'));
+  } else {
+    infoGroup.appendChild(el("div","review-item",'<span class="rq">案件代碼：</span><span class="ra">'+escapeHtml(projectId)+'</span>'));
+  }
+  infoGroup.appendChild(el("div","review-item",'<span class="rq">姓名：</span><span class="ra">'+escapeHtml(respondentName)+'</span>'));
+  c.appendChild(infoGroup);
+
+  CATS.forEach(cat=>{
+    const qs = QUESTIONS.filter(q=>q.cat===cat);
+    const g = el("div","review-group");
+    g.appendChild(el("div","review-cat",cat));
+    qs.forEach(q=>{
+      const v = (answers[q.id]||"").trim();
+      const note = q.note ? "" : (noteState[q.id]||"").trim();
+      const item = el("div","review-item");
+      item.innerHTML = '<span class="rq">'+q.q+'：</span>' + (v ? '<span class="ra">'+escapeHtml(v)+'</span>' : '<span class="review-empty">（未填寫）</span>')
+        + (note ? '　<span class="review-empty">（備註：'+escapeHtml(note)+'）</span>' : '');
+      g.appendChild(item);
+    });
+    c.appendChild(g);
+  });
+
+  const confirm = el("div","confirm-row");
+  const cb = el("input"); cb.type="checkbox"; cb.id="confirmCb";
+  confirm.appendChild(cb);
+  const lb = el("label","","我確認以上內容為本人真實意見，可作為方禾設計 Atelier Cube 後續設計規劃之依據。");
+  lb.htmlFor = "confirmCb";
+  confirm.appendChild(lb);
+  c.appendChild(confirm);
+
+  const nav = el("div","nav");
+  const back = el("button","btn-ghost","上一步");
+  back.onclick = ()=>{ step=CATS.length; render(); };
+  nav.appendChild(back);
+  const submit = el("button","btn-primary","送出訪談表");
+  submit.onclick = ()=>{
+    if(!cb.checked){ alert("請先勾選確認，再送出。"); return; }
+    doSubmit(submit);
+  };
+  nav.appendChild(submit);
+  c.appendChild(nav);
+}
+
+function renderSuccess(){
+  const c = document.getElementById("cardHost");
+  c.innerHTML = "";
+  const s = el("div","success");
+  s.appendChild(el("div","mark","✓"));
+  s.appendChild(el("h1","","感謝您，訪談表已送出"));
+  s.appendChild(el("p","","方禾設計 Atelier Cube 將依您填寫的內容，開始準備現況丈量與初步設計方案，後續會有專人與您聯繫。"));
+  const bk = el("span","backup-link","下載本次填寫內容備份");
+  bk.onclick = downloadBackup;
+  s.appendChild(bk);
+  c.appendChild(s);
+}
+
+function escapeHtml(s){ return s.replace(/[&<>"']/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
+
+function buildPayload(){
+  const answerRows = QUESTIONS.map(q=>({
+    interviewId:q.id, category:q.cat, question:q.q,
+    answer:(answers[q.id]||"").trim(),
+    note: q.note ? "" : (noteState[q.id]||"").trim(),
+    images: q.photo ? (photoState[q.id]||[]).map(p=>({name:p.name, dataUrl:p.dataUrl})) : []
+  }));
+  if(hasCode===false){
+    answerRows.unshift({
+      interviewId:"LEAD-SOURCE", category:"基本資料", question:"身分／來源",
+      answer:"網站自來客（尚無案件代碼）", note:"", images:[]
+    });
+    answerRows.unshift({
+      interviewId:"LEAD-PHONE", category:"基本資料", question:"聯絡電話",
+      answer:contactPhone, note:"", images:[]
+    });
+  }
+  return {
+    projectId, respondentName, isNewLead: hasCode===false,
+    submittedAt: new Date().toISOString(),
+    answers: answerRows
+  };
+}
+
+function downloadBackup(){
+  const payload = buildPayload();
+  const blob = new Blob([JSON.stringify(payload,null,2)], {type:"application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = "需求訪談備份_"+(projectId||"未命名")+".json";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function doSubmit(btn){
+  btn.disabled = true; btn.textContent = "送出中…";
+  const payload = buildPayload();
+  if(!CONFIG.ENDPOINT || CONFIG.ENDPOINT.indexOf("PASTE_YOUR")===0){
+    alert("尚未設定資料回傳網址，將僅提供本地備份下載，請聯繫系統管理者完成設定。");
+    downloadBackup();
+    step = 9; render();
+    return;
+  }
+  fetch(CONFIG.ENDPOINT, {
+    method:"POST",
+    mode:"no-cors",
+    headers:{"Content-Type":"text/plain;charset=utf-8"},
+    body: JSON.stringify(payload)
+  }).then(()=>{
+    step = 9; render();
+  }).catch(()=>{
+    btn.disabled = false; btn.textContent = "送出訪談表";
+    alert("送出時發生問題，請確認網路連線後再試一次；您也可以先下載備份，稍後提供給設計師。");
+  });
+}
+
+function render(){
+  updateRuler();
+  if(step===0) renderIntro();
+  else if(step>=1 && step<=CATS.length) renderCategory();
+  else if(step===CATS.length+1) renderReview();
+  else renderSuccess();
+  window.scrollTo({top:0, behavior:"instant"});
+}
+
+render();
+</script>
+</body>
+</html>
